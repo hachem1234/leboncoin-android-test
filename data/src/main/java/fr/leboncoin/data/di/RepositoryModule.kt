@@ -4,7 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import fr.leboncoin.data.repository.DefaultAlbumRepository
+import fr.leboncoin.data.repository.OfflineFirstAlbumRepository
 import fr.leboncoin.domain.repository.AlbumRepository
 
 @Module
@@ -12,5 +12,5 @@ import fr.leboncoin.domain.repository.AlbumRepository
 internal abstract class RepositoryModule {
 
     @Binds
-    abstract fun bindAlbumRepository(repository: DefaultAlbumRepository): AlbumRepository
+    abstract fun bindAlbumRepository(repository: OfflineFirstAlbumRepository): AlbumRepository
 }
