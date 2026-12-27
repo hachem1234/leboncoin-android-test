@@ -3,6 +3,7 @@ package fr.leboncoin.androidrecruitmenttestapp
 import fr.leboncoin.domain.model.Album
 import fr.leboncoin.domain.model.RefreshResult
 import fr.leboncoin.domain.repository.AlbumRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -13,13 +14,21 @@ class FakeAlbumRepository : AlbumRepository {
     /** Albums written to the local store by the next successful refresh. */
     var remoteAlbums: List<Album> = emptyList()
     var nextRefreshResult: RefreshResult = RefreshResult.Success
+
+    /** When set, refreshes suspend until it is completed, to observe the in-progress state. */
+    var refreshGate: CompletableDeferred<Unit>? = null
     var refreshCount = 0
         private set
+
+    fun setLocalAlbums(albums: List<Album>) {
+        localAlbums.value = albums
+    }
 
     override fun observeAlbums(): Flow<List<Album>> = localAlbums
 
     override suspend fun refreshAlbums(): RefreshResult {
         refreshCount++
+        refreshGate?.await()
         if (nextRefreshResult == RefreshResult.Success) localAlbums.value = remoteAlbums
         return nextRefreshResult
     }
