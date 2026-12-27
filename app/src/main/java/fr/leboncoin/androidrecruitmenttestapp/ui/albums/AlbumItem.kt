@@ -23,6 +23,7 @@ import com.adevinta.spark.components.card.Card
 import com.adevinta.spark.components.chips.ChipTinted
 import com.adevinta.spark.components.text.Text
 import fr.leboncoin.androidrecruitmenttestapp.R
+import fr.leboncoin.androidrecruitmenttestapp.ui.components.FavoriteButton
 import fr.leboncoin.domain.model.Album
 
 @OptIn(ExperimentalSparkApi::class)
@@ -30,6 +31,7 @@ import fr.leboncoin.domain.model.Album
 internal fun AlbumItem(
     album: Album,
     onClick: () -> Unit,
+    onFavoriteChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -51,7 +53,7 @@ internal fun AlbumItem(
 
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .padding(14.dp),
             ) {
                 Text(
@@ -71,6 +73,12 @@ internal fun AlbumItem(
                     ChipTinted(text = stringResource(R.string.track_number, album.id))
                 }
             }
+
+            FavoriteButton(
+                isFavorite = album.isFavorite,
+                onFavoriteChange = onFavoriteChange,
+                modifier = Modifier.padding(top = 4.dp, end = 4.dp),
+            )
         }
     }
 }

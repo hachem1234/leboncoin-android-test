@@ -7,6 +7,7 @@ import fr.leboncoin.domain.model.DataError
 import fr.leboncoin.domain.model.RefreshResult
 import fr.leboncoin.domain.usecase.ObserveAlbumsUseCase
 import fr.leboncoin.domain.usecase.RefreshAlbumsUseCase
+import fr.leboncoin.domain.usecase.SetFavoriteUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -29,6 +30,7 @@ class AlbumsViewModelTest {
         val viewModel = AlbumsViewModel(
             observeAlbums = ObserveAlbumsUseCase(repository),
             refreshAlbums = RefreshAlbumsUseCase(repository),
+            setFavorite = SetFavoriteUseCase(repository),
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
         return viewModel
@@ -132,5 +134,16 @@ class AlbumsViewModelTest {
         viewModel.refresh()
 
         assertEquals(1, repository.refreshCount)
+    }
+
+    @Test
+    fun `marking an album as favorite updates the list`() = runTest {
+        repository.remoteAlbums = albums
+        val viewModel = createViewModel()
+
+        viewModel.onFavoriteChange(albumId = 2, isFavorite = true)
+
+        val content = viewModel.uiState.value as AlbumsUiState.Content
+        assertEquals(listOf(false, true), content.albums.map { it.isFavorite })
     }
 }

@@ -11,4 +11,6 @@ interface AlbumRepository {
 
     /** Fetches the latest albums from the server. Never throws, except on cancellation. */
     suspend fun refreshAlbums(): RefreshResult
+
+    suspend fun setFavorite(albumId: Int, isFavorite: Boolean)
 }

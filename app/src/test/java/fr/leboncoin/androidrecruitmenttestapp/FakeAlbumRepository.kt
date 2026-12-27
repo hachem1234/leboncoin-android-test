@@ -6,6 +6,7 @@ import fr.leboncoin.domain.repository.AlbumRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 class FakeAlbumRepository : AlbumRepository {
 
@@ -31,5 +32,11 @@ class FakeAlbumRepository : AlbumRepository {
         refreshGate?.await()
         if (nextRefreshResult == RefreshResult.Success) localAlbums.value = remoteAlbums
         return nextRefreshResult
+    }
+
+    override suspend fun setFavorite(albumId: Int, isFavorite: Boolean) {
+        localAlbums.update { albums ->
+            albums.map { if (it.id == albumId) it.copy(isFavorite = isFavorite) else it }
+        }
     }
 }

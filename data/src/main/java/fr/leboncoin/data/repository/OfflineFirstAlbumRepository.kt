@@ -2,7 +2,9 @@ package fr.leboncoin.data.repository
 
 import fr.leboncoin.data.di.DefaultDispatcher
 import fr.leboncoin.data.local.dao.AlbumDao
-import fr.leboncoin.data.local.entity.AlbumEntity
+import fr.leboncoin.data.local.dao.FavoriteDao
+import fr.leboncoin.data.local.entity.AlbumWithFavorite
+import fr.leboncoin.data.local.entity.FavoriteEntity
 import fr.leboncoin.data.mapper.toDomain
 import fr.leboncoin.data.mapper.toEntity
 import fr.leboncoin.data.network.api.AlbumApiService
@@ -24,16 +26,21 @@ import javax.inject.Inject
 internal class OfflineFirstAlbumRepository @Inject constructor(
     private val albumApiService: AlbumApiService,
     private val albumDao: AlbumDao,
+    private val favoriteDao: FavoriteDao,
     @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : AlbumRepository {
 
     override fun observeAlbums(): Flow<List<Album>> = albumDao.observeAll()
-        .map { albums -> albums.map(AlbumEntity::toDomain) }
+        .map { albums -> albums.map(AlbumWithFavorite::toDomain) }
         .flowOn(defaultDispatcher)
 
     override suspend fun refreshAlbums(): RefreshResult = runRefresh {
         val albums = albumApiService.getAlbums()
         val entities = withContext(defaultDispatcher) { albums.map(AlbumDto::toEntity) }
         albumDao.replaceAll(entities)
+    }
+
+    override suspend fun setFavorite(albumId: Int, isFavorite: Boolean) {
+        if (isFavorite) favoriteDao.insert(FavoriteEntity(albumId)) else favoriteDao.delete(albumId)
     }
 }

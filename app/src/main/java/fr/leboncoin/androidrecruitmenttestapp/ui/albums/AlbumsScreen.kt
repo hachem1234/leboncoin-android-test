@@ -45,6 +45,7 @@ fun AlbumsRoute(
     AlbumsScreen(
         uiState = uiState,
         onAlbumClick = onAlbumClick,
+        onFavoriteChange = viewModel::onFavoriteChange,
         onRefresh = viewModel::refresh,
         onRefreshErrorShown = viewModel::onRefreshErrorShown,
         modifier = modifier,
@@ -56,6 +57,7 @@ fun AlbumsRoute(
 internal fun AlbumsScreen(
     uiState: AlbumsUiState,
     onAlbumClick: (Album) -> Unit,
+    onFavoriteChange: (albumId: Int, isFavorite: Boolean) -> Unit,
     onRefresh: () -> Unit,
     onRefreshErrorShown: () -> Unit,
     modifier: Modifier = Modifier,
@@ -99,7 +101,11 @@ internal fun AlbumsScreen(
                 onRefresh = onRefresh,
                 modifier = contentModifier,
             ) {
-                AlbumList(albums = uiState.albums, onAlbumClick = onAlbumClick)
+                AlbumList(
+                    albums = uiState.albums,
+                    onAlbumClick = onAlbumClick,
+                    onFavoriteChange = onFavoriteChange,
+                )
             }
         }
     }
@@ -126,6 +132,7 @@ private fun RefreshErrorSnackbar(
 private fun AlbumList(
     albums: List<Album>,
     onAlbumClick: (Album) -> Unit,
+    onFavoriteChange: (albumId: Int, isFavorite: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -138,7 +145,11 @@ private fun AlbumList(
             key = { album -> album.id },
             contentType = { "album" },
         ) { album ->
-            AlbumItem(album = album, onClick = { onAlbumClick(album) })
+            AlbumItem(
+                album = album,
+                onClick = { onAlbumClick(album) },
+                onFavoriteChange = { isFavorite -> onFavoriteChange(album.id, isFavorite) },
+            )
         }
     }
 }

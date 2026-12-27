@@ -8,6 +8,7 @@ import fr.leboncoin.domain.model.DataError
 import fr.leboncoin.domain.model.RefreshResult
 import fr.leboncoin.domain.usecase.ObserveAlbumsUseCase
 import fr.leboncoin.domain.usecase.RefreshAlbumsUseCase
+import fr.leboncoin.domain.usecase.SetFavoriteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import javax.inject.Inject
 class AlbumsViewModel @Inject constructor(
     observeAlbums: ObserveAlbumsUseCase,
     private val refreshAlbums: RefreshAlbumsUseCase,
+    private val setFavorite: SetFavoriteUseCase,
 ) : ViewModel() {
 
     private val refreshState = MutableStateFlow(RefreshState())
@@ -40,6 +42,10 @@ class AlbumsViewModel @Inject constructor(
             val error = (refreshAlbums() as? RefreshResult.Failure)?.error
             refreshState.value = RefreshState(isRefreshing = false, error = error)
         }
+    }
+
+    fun onFavoriteChange(albumId: Int, isFavorite: Boolean) {
+        viewModelScope.launch { setFavorite(albumId, isFavorite) }
     }
 
     fun onRefreshErrorShown() {

@@ -6,13 +6,20 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import fr.leboncoin.data.local.entity.AlbumEntity
+import fr.leboncoin.data.local.entity.AlbumWithFavorite
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AlbumDao {
 
-    @Query("SELECT * FROM albums ORDER BY id")
-    fun observeAll(): Flow<List<AlbumEntity>>
+    @Query(
+        """
+        SELECT albums.*, favorites.id IS NOT NULL AS is_favorite
+        FROM albums LEFT JOIN favorites ON favorites.id = albums.id
+        ORDER BY albums.id
+        """,
+    )
+    fun observeAll(): Flow<List<AlbumWithFavorite>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(albums: List<AlbumEntity>)

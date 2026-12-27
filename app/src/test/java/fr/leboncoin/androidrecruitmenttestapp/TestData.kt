@@ -8,4 +8,5 @@ fun testAlbum(id: Int) = Album(
     title = "Album $id",
     imageUrl = "https://placehold.co/600x600",
     thumbnailUrl = "https://placehold.co/150x150",
+    isFavorite = false,
 )
