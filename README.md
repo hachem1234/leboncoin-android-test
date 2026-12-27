@@ -88,8 +88,7 @@ Clean Architecture en **3 modules**, un par couche :
   Les règles métier y sont testables sur la JVM.
 - **Inversion de dépendance** : `:data` implémente `AlbumRepository` défini dans `:domain`. L'UI ne
   manipule jamais de DTO réseau ni d'entité Room (mappers dédiés).
-- `:app` dépend de `:data` uniquement pour que Hilt assemble le graphe ; le code de l'UI n'en importe rien
-  (les classes de `:data` sont `internal`).
+- `:app` dépend de `:data` uniquement pour que Hilt assemble le graphe ; le code de l'UI n'en importe rien.
 
 ### Flux de données (offline-first)
 
