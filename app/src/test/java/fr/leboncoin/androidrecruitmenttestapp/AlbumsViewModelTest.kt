@@ -1,39 +1,37 @@
 package fr.leboncoin.androidrecruitmenttestapp
 
-import fr.leboncoin.data.network.api.AlbumApiService
-import fr.leboncoin.data.network.model.AlbumDto
-import fr.leboncoin.data.repository.AlbumRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import fr.leboncoin.domain.model.Album
+import fr.leboncoin.domain.usecase.ObserveAlbumsUseCase
+import fr.leboncoin.domain.usecase.RefreshAlbumsUseCase
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import org.junit.After
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class AlbumsViewModelTest {
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+    private val repository = FakeAlbumRepository()
+
+    private fun createViewModel() = AlbumsViewModel(
+        observeAlbums = ObserveAlbumsUseCase(repository),
+        refreshAlbums = RefreshAlbumsUseCase(repository),
+    )
 
     @Test
-    fun loadsAlbums_emitsNonEmptyList() {
-        val album = AlbumDto(id = 1, albumId = 1, title = "t", url = "u", thumbnailUrl = "tu")
-        val fakeService = object : AlbumApiService {
-            override suspend fun getAlbums(): List<AlbumDto> = listOf(album)
-        }
-        val vm = AlbumsViewModel(AlbumRepository(fakeService))
+    fun loadsAlbums_exposesRefreshedAlbums() = runTest {
+        val album = Album(id = 1, albumId = 1, title = "t", imageUrl = "u", thumbnailUrl = "tu")
+        repository.remoteAlbums = listOf(album)
 
-        assertEquals(listOf(album), vm.albums.value)
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.albums.collect() }
+
+        assertEquals(listOf(album), viewModel.albums.value)
+        assertEquals(1, repository.refreshCount)
     }
 }
