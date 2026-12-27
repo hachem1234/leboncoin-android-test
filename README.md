@@ -171,7 +171,7 @@ change des API et fera l'objet d'une migration dédiée (voir roadmap) plutôt q
 
 ## Tests
 
-`./gradlew test` lance toute la suite (**33 tests**), sur la JVM.
+`./gradlew test` lance toute la suite (**38 tests**), sur la JVM.
 
 | Module | Classe | Ce qui est vérifié |
 |---|---|---|
@@ -180,6 +180,7 @@ change des API et fera l'objet d'une migration dédiée (voir roadmap) plutôt q
 | `:data` | `OfflineFirstAlbumRepositoryTest` | Stockage et mapping, favoris conservés au refresh, cache conservé en cas d'échec, mapping de chaque type d'erreur, propagation de l'annulation |
 | `:data` | `AlbumDaoTest` (Robolectric) | Vraies requêtes SQL : tri, remplacement du cache, jointure des favoris |
 | `:data` | `AlbumApiServiceTest` (MockWebServer) | Chemin de l'endpoint (aurait détecté le bug d'URL), parsing, champs inconnus ignorés |
+| `:domain` | `*UseCaseTest` (4 classes) | Chaque UseCase délègue au repository : albums observés, album par id (et inconnu → `null`), résultat du refresh, changement de favori |
 
 Les fakes (`FakeAlbumRepository`, `FakeLocalStore`…) sont préférés aux mocks : ils testent un
 comportement plutôt que des appels, et restent lisibles.
