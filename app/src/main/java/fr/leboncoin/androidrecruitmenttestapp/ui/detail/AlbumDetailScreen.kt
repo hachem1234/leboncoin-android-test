@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +114,7 @@ private fun AlbumDetailContent(album: Album, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val context = LocalContext.current
         val imageRequest = remember(album.imageUrl) {
@@ -125,14 +128,18 @@ private fun AlbumDetailContent(album: Album, modifier: Modifier = Modifier) {
         AsyncImage(
             model = imageRequest,
             contentDescription = album.title,
+            // Capped so that the square image does not fill the whole screen in landscape.
             modifier = Modifier
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .aspectRatio(1f),
             contentScale = ContentScale.Crop,
         )
 
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(text = album.title, style = SparkTheme.typography.headline2)
