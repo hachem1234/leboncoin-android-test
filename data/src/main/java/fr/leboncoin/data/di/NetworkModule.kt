@@ -7,6 +7,8 @@ import dagger.hilt.components.SingletonComponent
 import fr.leboncoin.data.BuildConfig
 import fr.leboncoin.data.network.api.AlbumApiService
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -37,10 +39,13 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun provideAlbumApiService(okHttpClient: OkHttpClient, json: Json): AlbumApiService =
-        Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create()
+        createAlbumApiService(BuildConfig.API_BASE_URL.toHttpUrl(), okHttpClient, json)
 }
+
+internal fun createAlbumApiService(baseUrl: HttpUrl, okHttpClient: OkHttpClient, json: Json): AlbumApiService =
+    Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(okHttpClient)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+        .create()
