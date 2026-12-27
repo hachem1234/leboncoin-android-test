@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.SparkTheme
 import com.adevinta.spark.components.card.Card
@@ -42,8 +45,16 @@ internal fun AlbumItem(
         onClick = onClick,
     ) {
         Row {
+            val context = LocalContext.current
+            val imageRequest = remember(album.thumbnailUrl) {
+                ImageRequest.Builder(context)
+                    .data(album.thumbnailUrl)
+                    // Stable key so that the detail screen can reuse it as a placeholder.
+                    .memoryCacheKey(album.thumbnailUrl)
+                    .build()
+            }
             AsyncImage(
-                model = album.thumbnailUrl,
+                model = imageRequest,
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxHeight()

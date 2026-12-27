@@ -21,6 +21,15 @@ interface AlbumDao {
     )
     fun observeAll(): Flow<List<AlbumWithFavorite>>
 
+    @Query(
+        """
+        SELECT albums.*, favorites.id IS NOT NULL AS is_favorite
+        FROM albums LEFT JOIN favorites ON favorites.id = albums.id
+        WHERE albums.id = :albumId
+        """,
+    )
+    fun observeById(albumId: Int): Flow<AlbumWithFavorite?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(albums: List<AlbumEntity>)
 

@@ -1,6 +1,7 @@
 package fr.leboncoin.androidrecruitmenttestapp.ui.albums
 
 import fr.leboncoin.androidrecruitmenttestapp.FakeAlbumRepository
+import fr.leboncoin.androidrecruitmenttestapp.FakeAnalyticsHelper
 import fr.leboncoin.androidrecruitmenttestapp.MainDispatcherRule
 import fr.leboncoin.androidrecruitmenttestapp.testAlbum
 import fr.leboncoin.domain.model.DataError
@@ -24,6 +25,7 @@ class AlbumsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeAlbumRepository()
+    private val analyticsHelper = FakeAnalyticsHelper()
     private val albums = listOf(testAlbum(1), testAlbum(2))
 
     private fun TestScope.createViewModel(): AlbumsViewModel {
@@ -31,6 +33,7 @@ class AlbumsViewModelTest {
             observeAlbums = ObserveAlbumsUseCase(repository),
             refreshAlbums = RefreshAlbumsUseCase(repository),
             setFavorite = SetFavoriteUseCase(repository),
+            analyticsHelper = analyticsHelper,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
         return viewModel
@@ -145,5 +148,16 @@ class AlbumsViewModelTest {
 
         val content = viewModel.uiState.value as AlbumsUiState.Content
         assertEquals(listOf(false, true), content.albums.map { it.isFavorite })
+    }
+
+    @Test
+    fun `tracks the screen once and each album selection`() = runTest {
+        repository.remoteAlbums = albums
+        val viewModel = createViewModel()
+
+        viewModel.onAlbumClick(albums[1])
+
+        assertEquals(listOf("Albums"), analyticsHelper.screenViews)
+        assertEquals(listOf("2"), analyticsHelper.selections)
     }
 }

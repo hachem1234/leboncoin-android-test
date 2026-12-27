@@ -3,6 +3,7 @@ package fr.leboncoin.androidrecruitmenttestapp.ui.albums
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.leboncoin.androidrecruitmenttestapp.analytics.AnalyticsHelper
 import fr.leboncoin.domain.model.Album
 import fr.leboncoin.domain.model.DataError
 import fr.leboncoin.domain.model.RefreshResult
@@ -23,6 +24,7 @@ class AlbumsViewModel @Inject constructor(
     observeAlbums: ObserveAlbumsUseCase,
     private val refreshAlbums: RefreshAlbumsUseCase,
     private val setFavorite: SetFavoriteUseCase,
+    private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {
 
     private val refreshState = MutableStateFlow(RefreshState())
@@ -31,7 +33,8 @@ class AlbumsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlbumsUiState.Loading)
 
     init {
-        // Runs once per ViewModel, so a rotation does not trigger a new download.
+        // Runs once per ViewModel, so a rotation neither re-downloads nor re-tracks the screen.
+        analyticsHelper.trackScreenView(SCREEN_NAME)
         refresh()
     }
 
@@ -42,6 +45,10 @@ class AlbumsViewModel @Inject constructor(
             val error = (refreshAlbums() as? RefreshResult.Failure)?.error
             refreshState.value = RefreshState(isRefreshing = false, error = error)
         }
+    }
+
+    fun onAlbumClick(album: Album) {
+        analyticsHelper.trackSelection(album.id.toString())
     }
 
     fun onFavoriteChange(albumId: Int, isFavorite: Boolean) {
@@ -57,6 +64,10 @@ class AlbumsViewModel @Inject constructor(
         refresh.isRefreshing -> AlbumsUiState.Loading
         refresh.error != null -> AlbumsUiState.Error(refresh.error)
         else -> AlbumsUiState.Empty
+    }
+
+    private companion object {
+        const val SCREEN_NAME = "Albums"
     }
 
     private data class RefreshState(

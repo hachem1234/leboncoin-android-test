@@ -36,7 +36,7 @@ import fr.leboncoin.domain.model.DataError
 
 @Composable
 fun AlbumsRoute(
-    onAlbumClick: (Album) -> Unit,
+    onAlbumClick: (albumId: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AlbumsViewModel = hiltViewModel(),
 ) {
@@ -44,7 +44,10 @@ fun AlbumsRoute(
 
     AlbumsScreen(
         uiState = uiState,
-        onAlbumClick = onAlbumClick,
+        onAlbumClick = { album ->
+            viewModel.onAlbumClick(album)
+            onAlbumClick(album.id)
+        },
         onFavoriteChange = viewModel::onFavoriteChange,
         onRefresh = viewModel::refresh,
         onRefreshErrorShown = viewModel::onRefreshErrorShown,

@@ -6,6 +6,7 @@ import fr.leboncoin.domain.repository.AlbumRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakeAlbumRepository : AlbumRepository {
@@ -26,6 +27,9 @@ class FakeAlbumRepository : AlbumRepository {
     }
 
     override fun observeAlbums(): Flow<List<Album>> = localAlbums
+
+    override fun observeAlbum(albumId: Int): Flow<Album?> =
+        localAlbums.map { albums -> albums.find { it.id == albumId } }
 
     override suspend fun refreshAlbums(): RefreshResult {
         refreshCount++
